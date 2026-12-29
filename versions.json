@@ -1,13 +1,13 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-28T09:13:40Z",
+  "updated_at": "2026-12-29T09:00:14Z",
   "packages": {
     "akshare": {
-      "latest": "1.20.98",
-      "previous": "1.20.97",
+      "latest": "1.21.1",
+      "previous": "1.20.98",
       "first_seen_at": "2026-11-03T05:12:32Z",
-      "updated_at": "2026-12-28T09:13:40Z",
-      "release_time": "2026-12-28T08:24:03.360735Z",
+      "updated_at": "2026-12-29T09:00:14Z",
+      "release_time": "2026-12-29T06:33:05.877312Z",
       "source": "https://pypi.org/pypi/akshare/json",
       "history": [
         {
@@ -105,6 +105,10 @@
         {
           "version": "1.20.98",
           "detected_at": "2026-12-28T09:13:40Z"
+        },
+        {
+          "version": "1.21.1",
+          "detected_at": "2026-12-29T09:00:14Z"
         }
       ]
     },
