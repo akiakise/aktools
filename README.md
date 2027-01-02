@@ -9,6 +9,7 @@
 | `scripts/check_versions.py` | 检查 akshare、aktools 的 pip 最新版本，发现更新时自动维护版本记录文件 |
 | `versions.json` | 版本记录文件（由脚本自动维护，CI 据此判定是否构建镜像） |
 | `.github/workflows/docker-publish.yml` | GitHub Actions：版本检查 → 记录文件有变更则拉上游 Dockerfile 构建并推送镜像 |
+| `docker-compose.yml` | 部署编排：一键启动 `akise/aktools:latest` |
 
 ## 一、版本检查脚本
 
@@ -103,6 +104,31 @@ curl -fsSL https://raw.githubusercontent.com/akfamily/aktools/refs/heads/main/Do
 docker build -f /tmp/Dockerfile.upstream -t akise/aktools:local .
 docker run --rm -p 8080:8080 akise/aktools:local   # 打开 http://127.0.0.1:8080/docs
 ```
+
+## 四、部署（docker compose）
+
+```bash
+docker compose up -d                  # 启动
+docker compose logs -f aktools        # 查看日志
+docker compose pull && docker compose up -d   # 跟随 latest 更新
+docker compose down                   # 停止并移除
+```
+
+默认映射 `8080:8080`，可用环境变量覆盖：`AKTOOLS_PORT=9000 docker compose up -d`。
+
+可选项（在仓库根目录建 `.env` 或直接导出环境变量）：
+
+| 变量 | 说明 |
+| --- | --- |
+| `AKTOOLS_PORT` | 宿主机端口，默认 `8080` |
+| `TZ` | 容器时区，默认 `Asia/Shanghai` |
+| `AKTOOLS_TOKEN` | 访问令牌（逗号分隔多个）；设置后 `/api/` 与 `/mcp` 需带 `Authorization: Bearer <令牌>` |
+| `AKTOOLS_PROXY` | 访问上游数据源的代理，如 `http://192.168.1.10:7890` |
+| `AKTOOLS_TIMEOUT` | 上游请求读取超时（秒） |
+| `AKTOOLS_CACHE_TTL` | 结果缓存有效期（秒），`0` 关闭 |
+| `AKTOOLS_AKSHARE_CACHE_CLEAR` | 清理 akshare 进程内缓存的间隔（秒） |
+
+> 配置了 `AKTOOLS_TOKEN` 时注意健康检查：`docker-compose.yml` 里的健康检查打 `/docs`（公开端点），不会因令牌而失败。
 
 ## 使用镜像
 

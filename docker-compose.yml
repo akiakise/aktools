@@ -1,0 +1,55 @@
+# AKTools 部署编排：docker compose up -d
+# 镜像由 GitHub Actions 构建推送到 Docker Hub（akise/aktools:latest），见 .github/workflows/docker-publish.yml
+#
+# 常用操作：
+#   docker compose up -d            启动
+#   docker compose pull && docker compose up -d    拉取最新镜像并重建（跟随 pip 版本更新）
+#   docker compose logs -f aktools  查看日志
+#   docker compose down             停止并移除容器
+services:
+  aktools:
+    image: akise/aktools:latest
+    container_name: aktools
+    restart: unless-stopped
+    ports:
+      # 宿主端口:容器端口。容器内固定监听 8080（见上游 Dockerfile 的 CMD）
+      - "${AKTOOLS_PORT:-8080}:8080"
+    environment:
+      # 容器内监听 0.0.0.0，MCP 才能经端口映射/局域网访问 /mcp
+      AKTOOLS_HOST: 0.0.0.0
+      TZ: ${TZ:-Asia/Shanghai}
+      # 下面几项按需开启（留空即为不启用）：
+      # 访问令牌，多个用逗号分隔；设置后 /api/ 与 /mcp 需带 Authorization: Bearer <令牌>
+      # AKTOOLS_TOKEN: ${AKTOOLS_TOKEN:-}
+      # 访问上游数据源的代理，如 http://192.168.1.10:7890
+      # AKTOOLS_PROXY: ${AKTOOLS_PROXY:-}
+      # 上游数据请求的读取超时（秒），连接超时固定 10 秒
+      # AKTOOLS_TIMEOUT: ${AKTOOLS_TIMEOUT:-60}
+      # 结果缓存有效期（秒），0 为关闭
+      # AKTOOLS_CACHE_TTL: ${AKTOOLS_CACHE_TTL:-60}
+      # 清理 akshare 进程内缓存的间隔（秒）
+      # AKTOOLS_AKSHARE_CACHE_CLEAR: ${AKTOOLS_AKSHARE_CACHE_CLEAR:-3600}
+    healthcheck:
+      # 镜像内没有 curl，用 Python 标准库探测；/docs 为纯本地渲染，不触发 PyPI 查询
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request;urllib.request.urlopen('http://127.0.0.1:8080/docs', timeout=5).read()"
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    # 需要固定出口 IP / 走宿主机代理时可按需启用
+    # extra_hosts:
+    #   - "host.docker.internal:host-gateway"
+    # 资源限制（compose v2 非 swarm 模式下生效）
+    # deploy:
+    #   resources:
+    #     limits:
+    #       memory: 2g

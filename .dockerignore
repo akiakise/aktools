@@ -1,6 +1,9 @@
 .git
-.github
 .gitignore
+.github
+.dockerignore
+docker-compose.yml
+README.md
 Dockerfile.upstream
 **/__pycache__
 **/*.pyc
