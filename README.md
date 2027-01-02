@@ -7,7 +7,7 @@
 | 路径 | 说明 |
 | --- | --- |
 | `scripts/check_versions.py` | 检查 akshare、aktools 的 pip 最新版本，发现更新时自动维护版本记录文件 |
-| `versions.json` | 版本记录文件（由脚本自动维护，CI 据此判定是否构建镜像） |
+| `versions.json` | 当前版本快照（由脚本自动维护，CI 据此判定是否构建镜像） |
 | `.github/workflows/docker-publish.yml` | GitHub Actions：版本检查 → 记录文件有变更则拉上游 Dockerfile 构建并推送镜像 |
 | `docker-compose.yml` | 部署编排：一键启动 `akise/aktools:latest` |
 
@@ -35,25 +35,24 @@ python3 scripts/check_versions.py --packages akshare,aktools,pandas --file ./ver
 | 1 | 运行异常（网络失败等；可用 `--allow-failures` 放宽） |
 | 2 | `--check` 模式下发现可更新的版本 |
 
-`versions.json` 结构：
+`versions.json` 只保存每个包的当前版本快照，不记录历史版本（版本演进通过 git 历史查看）：
 
 ```jsonc
 {
-  "schema_version": 1,
-  "updated_at": "2026-11-03T04:08:06Z",
+  "schema_version": 2,
+  "updated_at": "2027-01-01T09:11:01Z",
   "packages": {
     "akshare": {
-      "latest": "1.20.22",
-      "previous": "1.20.0",          // 上一次记录的版本
-      "first_seen_at": "...",         // 首次入库时间
-      "updated_at": "...",            // 最近一次版本变更时间
-      "release_time": "...",          // 上游发布时间（PyPI JSON API 提供）
+      "latest": "1.21.9",
+      "updated_at": "2027-01-01T09:11:01Z",                          // 该版本记录时间
+      "release_time": "2026-12-31T17:02:20.494870Z",                // 上游发布时间
       "source": "https://pypi.org/pypi/akshare/json",
-      "history": [{ "version": "1.20.22", "detected_at": "..." }]   // 最多保留 50 条
     }
   }
 }
 ```
+
+`release_time` 来自 PyPI JSON API；回退到简单索引时无法获取发布时间，记为 `null`。
 
 写入采用「原子替换 + 内容无变化不落盘」，重复执行不会产生无意义的 git diff。
 
@@ -90,7 +89,7 @@ python3 scripts/check_versions.py --packages akshare,aktools,pandas --file ./ver
 | --- | --- |
 | `latest` | 最近一次构建，始终跟随 akshare / aktools 的最新版本 |
 
-具体版本信息可通过 OCI 标签回溯：`io.akise.akshare.version`、`io.akise.aktools.version`、`org.opencontainers.image.revision`，完整历史见 `versions.json`：
+具体版本信息可通过 OCI 标签回溯：`io.akise.akshare.version`、`io.akise.aktools.version`、`org.opencontainers.image.revision`；历史版本的演进记录可通过 git 历史查看（`git log -p -- versions.json`）：
 
 ```bash
 docker inspect --format '{{json .Config.Labels}}' akise/aktools:latest

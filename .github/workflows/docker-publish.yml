@@ -99,14 +99,6 @@ jobs:
           # 显式推送到当前分支，避免强推到陈旧 ref 覆盖他人提交
           git push origin "HEAD:${{ github.ref_name }}"
 
-      - name: Upload version record
-        if: steps.detect.outputs.changed == 'true'
-        uses: actions/upload-artifact@v4
-        with:
-          name: versions-record
-          path: ${{ env.VERSIONS_FILE }}
-          retention-days: 7
-
   # ------------------------------------------------------------------ #
   # 2. 版本记录有更新 -> 拉取上游 Dockerfile 构建并推送镜像
   # ------------------------------------------------------------------ #

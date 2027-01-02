@@ -1,170 +1,18 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "updated_at": "2027-01-01T09:11:01Z",
   "packages": {
     "akshare": {
       "latest": "1.21.9",
-      "previous": "1.21.5",
-      "first_seen_at": "2026-11-03T05:12:32Z",
       "updated_at": "2027-01-01T09:11:01Z",
       "release_time": "2026-12-31T17:02:20.494870Z",
-      "source": "https://pypi.org/pypi/akshare/json",
-      "history": [
-        {
-          "version": "1.20.22",
-          "detected_at": "2026-11-03T05:12:32Z"
-        },
-        {
-          "version": "1.20.25",
-          "detected_at": "2026-11-04T08:29:33Z"
-        },
-        {
-          "version": "1.20.29",
-          "detected_at": "2026-11-05T08:52:08Z"
-        },
-        {
-          "version": "1.20.35",
-          "detected_at": "2026-11-06T08:51:31Z"
-        },
-        {
-          "version": "1.20.36",
-          "detected_at": "2026-11-09T08:57:42Z"
-        },
-        {
-          "version": "1.20.37",
-          "detected_at": "2026-11-10T09:06:29Z"
-        },
-        {
-          "version": "1.20.38",
-          "detected_at": "2026-11-12T09:07:13Z"
-        },
-        {
-          "version": "1.20.40",
-          "detected_at": "2026-11-13T08:59:19Z"
-        },
-        {
-          "version": "1.20.42",
-          "detected_at": "2026-11-14T08:27:46Z"
-        },
-        {
-          "version": "1.20.63",
-          "detected_at": "2026-11-15T08:44:42Z"
-        },
-        {
-          "version": "1.20.65",
-          "detected_at": "2026-11-16T08:55:12Z"
-        },
-        {
-          "version": "1.20.70",
-          "detected_at": "2026-11-25T10:47:43Z"
-        },
-        {
-          "version": "1.20.73",
-          "detected_at": "2026-12-01T18:29:20Z"
-        },
-        {
-          "version": "1.20.74",
-          "detected_at": "2026-12-05T10:03:33Z"
-        },
-        {
-          "version": "1.20.75",
-          "detected_at": "2026-12-08T12:43:31Z"
-        },
-        {
-          "version": "1.20.76",
-          "detected_at": "2026-12-09T14:06:49Z"
-        },
-        {
-          "version": "1.20.77",
-          "detected_at": "2026-12-11T17:31:07Z"
-        },
-        {
-          "version": "1.20.78",
-          "detected_at": "2026-12-12T16:23:05Z"
-        },
-        {
-          "version": "1.20.81",
-          "detected_at": "2026-12-16T13:05:08Z"
-        },
-        {
-          "version": "1.20.82",
-          "detected_at": "2026-12-20T07:30:00Z"
-        },
-        {
-          "version": "1.20.88",
-          "detected_at": "2026-12-22T08:22:15Z"
-        },
-        {
-          "version": "1.20.94",
-          "detected_at": "2026-12-24T08:10:24Z"
-        },
-        {
-          "version": "1.20.97",
-          "detected_at": "2026-12-26T08:03:19Z"
-        },
-        {
-          "version": "1.20.98",
-          "detected_at": "2026-12-28T09:13:40Z"
-        },
-        {
-          "version": "1.21.1",
-          "detected_at": "2026-12-29T09:00:14Z"
-        },
-        {
-          "version": "1.21.3",
-          "detected_at": "2026-12-30T08:54:52Z"
-        },
-        {
-          "version": "1.21.5",
-          "detected_at": "2026-12-31T08:53:28Z"
-        },
-        {
-          "version": "1.21.9",
-          "detected_at": "2027-01-01T09:11:01Z"
-        }
-      ]
+      "source": "https://pypi.org/pypi/akshare/json"
     },
     "aktools": {
       "latest": "0.1.15",
-      "previous": "0.1.14",
-      "first_seen_at": "2026-11-03T05:12:32Z",
       "updated_at": "2026-12-23T08:12:53Z",
       "release_time": "2026-12-23T07:19:40.469883Z",
-      "source": "https://pypi.org/pypi/aktools/json",
-      "history": [
-        {
-          "version": "0.1.4",
-          "detected_at": "2026-11-03T05:12:32Z"
-        },
-        {
-          "version": "0.1.5",
-          "detected_at": "2026-11-10T09:06:29Z"
-        },
-        {
-          "version": "0.1.7",
-          "detected_at": "2026-11-13T08:59:19Z"
-        },
-        {
-          "version": "0.1.10",
-          "detected_at": "2026-11-15T08:44:42Z"
-        },
-        {
-          "version": "0.1.12",
-          "detected_at": "2026-11-16T08:55:12Z"
-        },
-        {
-          "version": "0.1.13",
-          "detected_at": "2026-11-17T10:00:21Z"
-        },
-        {
-          "version": "0.1.14",
-          "detected_at": "2026-12-17T07:58:39Z"
-        },
-        {
-          "version": "0.1.15",
-          "detected_at": "2026-12-23T08:12:53Z"
-        }
-      ]
+      "source": "https://pypi.org/pypi/aktools/json"
     }
   }
 }

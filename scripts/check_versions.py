@@ -7,13 +7,15 @@
   * 与本地版本记录文件（默认仓库根目录的 versions.json）比对；
   * 发现新版本时**自动更新**版本记录文件（原子写入，内容无变化则不落盘，避免无谓的 git diff）。
 
+版本记录文件只保存每个包的当前版本快照，不保存历史版本；历史版本通过 git 历史回溯。
+
 版本记录文件同时被 CI 用作「是否需要构建 Docker 镜像」的判定依据：
 记录文件发生变化 => 触发镜像构建与推送（见 .github/workflows/docker-publish.yml）。
 
 用法：
   python scripts/check_versions.py                     # 检查并更新版本记录
   python scripts/check_versions.py --dry-run           # 只检查、只打印，不写文件
-  python scripts/check_versions.py --check             # 只检查；有更新时退出码为 1
+  python scripts/check_versions.py --check             # 只检查；有更新时退出码为 2
   python scripts/check_versions.py --index-url https://pypi.tuna.tsinghua.edu.cn/simple
   python scripts/check_versions.py --packages akshare,aktools,pandas --verbose
 
@@ -37,7 +39,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
 DEFAULT_PACKAGES = ("akshare", "aktools")
 DEFAULT_JSON_BASE = "https://pypi.org/pypi"
 DEFAULT_INDEX_URL = "https://pypi.org/simple"
@@ -191,6 +193,16 @@ def empty_record() -> dict[str, Any]:
     return {"schema_version": SCHEMA_VERSION, "updated_at": utc_now(), "packages": {}}
 
 
+def snapshot_entry(entry: dict[str, Any]) -> dict[str, Any]:
+    """只保留当前版本快照字段，丢弃旧格式中的历史字段。"""
+    return {
+        "latest": entry["latest"],
+        "updated_at": entry.get("updated_at") or utc_now(),
+        "release_time": entry.get("release_time"),
+        "source": entry.get("source"),
+    }
+
+
 def load_record(path: Path) -> dict[str, Any]:
     if not path.exists():
         return empty_record()
@@ -200,19 +212,29 @@ def load_record(path: Path) -> dict[str, Any]:
         raise SystemExit(f"版本记录文件 {path} 不是合法 JSON: {exc}") from exc
     if not isinstance(data, dict):
         raise SystemExit(f"版本记录文件 {path} 顶层必须是 JSON 对象")
-    data.setdefault("schema_version", SCHEMA_VERSION)
-    data.setdefault("updated_at", utc_now())
-    if not isinstance(data.get("packages"), dict):
-        data["packages"] = {}
-    return data
+    packages = data.get("packages")
+    if not isinstance(packages, dict):
+        packages = {}
+
+    normalized: dict[str, Any] = {}
+    for name, raw in packages.items():
+        if not isinstance(raw, dict) or not raw.get("latest"):
+            continue
+        normalized[name] = snapshot_entry(raw)
+
+    return {
+        "schema_version": SCHEMA_VERSION,
+        "updated_at": data.get("updated_at") or utc_now(),
+        "packages": normalized,
+    }
 
 
 def apply_updates(
     record: dict[str, Any], results: dict[str, dict[str, Any]], verbose: bool
 ) -> list[str]:
-    """把查询结果合并进记录，返回发生变化的包名列表。"""
+    """把查询结果合并进记录，返回版本号发生变化的包名列表。"""
     changed: list[str] = []
-    packages: dict[str, Any] = record["packages"]
+    packages: dict[str, Any] = dict(record["packages"])
     now = utc_now()
 
     for name, fetched in results.items():
@@ -222,23 +244,14 @@ def apply_updates(
 
         if not is_newer(latest, current):
             log(f"  = {name}: {current}（已是最新）", verbose_only=True, verbose=verbose)
-            entry.setdefault("latest", latest)
-            entry.setdefault("first_seen_at", entry.get("first_seen_at") or now)
-            entry.setdefault("updated_at", entry.get("updated_at") or now)
-            entry.setdefault("history", [])
-            packages[name] = entry
+            packages[name] = snapshot_entry(entry if current else {"latest": latest, **fetched})
             continue
 
-        history = [h for h in entry.get("history") or [] if isinstance(h, dict)]
-        history.append({"version": latest, "detected_at": now})
         packages[name] = {
             "latest": latest,
-            "previous": current,
-            "first_seen_at": entry.get("first_seen_at") or now,
             "updated_at": now,
-            "release_time": fetched.get("release_time") or entry.get("release_time"),
+            "release_time": fetched.get("release_time"),
             "source": fetched.get("source"),
-            "history": history[-50:],
         }
         changed.append(name)
         old = current or "（无记录）"
@@ -319,16 +332,20 @@ def main(argv: list[str] | None = None) -> int:
 
     changed = apply_updates(record, results, args.verbose)
 
-    write = not (args.check or args.dry_run)
+    write = not (args.check or args.dry_run) and bool(results)
     written = write_record(args.file, record) if write else False
 
     if changed:
         print(f"检测到新版本: {', '.join(changed)}", flush=True)
+    elif not results:
+        print("所有包均查询失败，未更新版本记录", flush=True)
     else:
         print("所有包均为最新版本", flush=True)
 
     if write:
         print(f"版本记录文件已{'更新' if written else '保持不变'}", flush=True)
+    elif not (args.check or args.dry_run) and not results:
+        print("（无成功查询结果，未写入文件）", flush=True)
     elif written is False and (args.check or args.dry_run):
         print("（--check/--dry-run 模式，未写入文件）", flush=True)
 
